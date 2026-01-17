@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../domain/entities/movie.dart';
+import '../../data/datasources/tmdb_api_service.dart';
+import '../providers/user_library_provider.dart';
+import '../widgets/movie_card.dart';
+
+class WatchlistScreen extends StatefulWidget {
+  const WatchlistScreen({super.key});
+
+  @override
+  State<WatchlistScreen> createState() => _WatchlistScreenState();
+}
+
+class _WatchlistScreenState extends State<WatchlistScreen> {
+  Future<List<Movie>>? _moviesFuture;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadMovies();
+  }
+
+  void _loadMovies() {
+    final provider = context.watch<UserLibraryProvider>();
+    final ids = provider.watchlistIds;
+    
+    _moviesFuture = Future.wait(
+      ids.map((id) => TmdbApiService().getMovieDetail(int.parse(id))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('My Watchlist')),
+      body: Consumer<UserLibraryProvider>(
+        builder: (context, provider, _) {
+          if (provider.watchlistIds.isEmpty) {
+            return const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.bookmark_border, size: 64, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text('Watchlist is empty', style: TextStyle(color: Colors.grey)),
+                ],
+              ),
+            );
+          }
+
+          return FutureBuilder<List<Movie>>(
+            future: _moviesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('Error loading watchlist: ${snapshot.error}'));
+              }
+              
+              final movies = snapshot.data ?? [];
+              
+              return GridView.builder(
+                padding: const EdgeInsets.all(16),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  childAspectRatio: 0.65,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: movies.length,
+                itemBuilder: (context, index) {
+                  return MovieCard(movie: movies[index]);
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}

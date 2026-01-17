@@ -1,0 +1,40 @@
+name: movie_discovery_app
+description: A smart movie discovery and personal curation platform.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # Networking
+  http: ^1.2.0
+  
+  # Local Storage
+  shared_preferences: ^2.2.2
+  
+  # UI & Assets
+  cached_network_image: ^3.3.1
+  flutter_svg: ^2.0.9
+  shimmer: ^3.0.0
+  google_fonts: ^6.1.0
+  
+  # Utilities
+  # equatable: ^2.0.5 # Optional for value equality
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  
+  # assets:
+  #   - assets/images/
